@@ -457,6 +457,10 @@ function createChatbotService({ db }) {
     let currentNodeId;
 
     if (sessState === 'idle') {
+      // Aviso na primeira mensagem da conversa, antes do menu
+      if (input && cfg.reply_all_enabled && cfg.reply_all_message) {
+        await reply(whatsapp, phone, cfg.reply_all_message);
+      }
       currentNodeId = cfg.flow.entry;
       emit('start', phone, { entry: currentNodeId });
     } else if (sessState.startsWith('wait_menu_')) {
@@ -595,6 +599,11 @@ function createChatbotService({ db }) {
     if (state === 'idle') {
       const info = await porteiro(cfg, 'GET', '/identify', { phone });
       if (!info) return false;
+
+      // Aviso na primeira mensagem da conversa, antes do menu
+      if (input && cfg.reply_all_enabled && cfg.reply_all_message) {
+        await reply(whatsapp, phone, cfg.reply_all_message);
+      }
 
       if (info.type === 'unknown') {
         if (cfg.unknown_message) await reply(whatsapp, phone, cfg.unknown_message);
