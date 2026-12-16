@@ -457,6 +457,10 @@ function createChatbotService({ db }) {
     let currentNodeId;
 
     if (sessState === 'idle') {
+      // Aviso na primeira mensagem da conversa, antes do menu
+      if (input && cfg.reply_all_enabled && cfg.reply_all_message) {
+        await reply(whatsapp, phone, cfg.reply_all_message);
+      }
       currentNodeId = cfg.flow.entry;
       emit('start', phone, { entry: currentNodeId });
     } else if (sessState.startsWith('wait_menu_')) {
@@ -596,6 +600,11 @@ function createChatbotService({ db }) {
       const info = await porteiro(cfg, 'GET', '/identify', { phone });
       if (!info) return false;
 
+      // Aviso na primeira mensagem da conversa, antes do menu
+      if (input && cfg.reply_all_enabled && cfg.reply_all_message) {
+        await reply(whatsapp, phone, cfg.reply_all_message);
+      }
+
       if (info.type === 'unknown') {
         if (cfg.unknown_message) await reply(whatsapp, phone, cfg.unknown_message);
         if (cfg.support_forward_unknown) await forwardToSupport(whatsapp, cfg, phone, text, 'unknown', null);
@@ -691,12 +700,6 @@ function createChatbotService({ db }) {
     if (!phone) return false;
     return withPhoneLock(phone, async () => {
       const cfg = await getCfg();
-      // Modo "responder qualquer mensagem": todo remetente (conhecido ou não) recebe a mesma resposta
-      if (cfg.reply_all_enabled && cfg.reply_all_message) {
-        emit('message', phone, { text: (text || '').slice(0, 120), mode: 'reply_all' });
-        await reply(whatsapp, phone, cfg.reply_all_message);
-        return true;
-      }
       if (!cfg.enabled) return false;
       emit('message', phone, { text: (text || '').slice(0, 120), mode: (cfg.flow?.nodes?.length > 0) ? 'flow' : 'builtin' });
       if (cfg.flow && Array.isArray(cfg.flow.nodes) && cfg.flow.nodes.length > 0) {
