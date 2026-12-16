@@ -2197,6 +2197,8 @@ function fillSettings(settings) {
     setValue('chatbot_support_phones', settings.chatbot.support_phones);
     setCheckbox('chatbot_support_forward_unknown', settings.chatbot.support_forward_unknown);
     setCheckbox('chatbot_debug_errors', settings.chatbot.debug_errors);
+    setCheckbox('chatbot_reply_all_enabled', settings.chatbot.reply_all_enabled);
+    setValue('chatbot_reply_all_message', settings.chatbot.reply_all_message);
   }
 }
 
@@ -3177,6 +3179,8 @@ async function onSaveChatbot() {
       support_phones: getValue('chatbot_support_phones'),
       support_forward_unknown: getCheckbox('chatbot_support_forward_unknown'),
       debug_errors: getCheckbox('chatbot_debug_errors'),
+      reply_all_enabled: getCheckbox('chatbot_reply_all_enabled'),
+      reply_all_message: getValue('chatbot_reply_all_message'),
     },
   };
   await api('/admin/api/settings', { method: 'POST', body: JSON.stringify(payload) });

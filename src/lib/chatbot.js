@@ -691,6 +691,12 @@ function createChatbotService({ db }) {
     if (!phone) return false;
     return withPhoneLock(phone, async () => {
       const cfg = await getCfg();
+      // Modo "responder qualquer mensagem": todo remetente (conhecido ou não) recebe a mesma resposta
+      if (cfg.reply_all_enabled && cfg.reply_all_message) {
+        emit('message', phone, { text: (text || '').slice(0, 120), mode: 'reply_all' });
+        await reply(whatsapp, phone, cfg.reply_all_message);
+        return true;
+      }
       if (!cfg.enabled) return false;
       emit('message', phone, { text: (text || '').slice(0, 120), mode: (cfg.flow?.nodes?.length > 0) ? 'flow' : 'builtin' });
       if (cfg.flow && Array.isArray(cfg.flow.nodes) && cfg.flow.nodes.length > 0) {

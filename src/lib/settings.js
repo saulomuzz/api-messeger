@@ -35,6 +35,8 @@ const SETTING_DEFINITIONS = {
   'chatbot.support_phones':        { env: 'CHATBOT_SUPPORT_PHONES',        secret: false, defaultValue: '' },
   'chatbot.support_forward_unknown': { env: 'CHATBOT_SUPPORT_FORWARD_UNKNOWN', secret: false, defaultValue: 'false' },
   'chatbot.debug_errors':          { env: 'CHATBOT_DEBUG_ERRORS',          secret: false, defaultValue: 'false' },
+  'chatbot.reply_all_enabled':     { env: 'CHATBOT_REPLY_ALL_ENABLED',     secret: false, defaultValue: 'false' },
+  'chatbot.reply_all_message':     { env: 'CHATBOT_REPLY_ALL_MESSAGE',     secret: false, defaultValue: '' },
   'chatbot.flow':                  { env: 'CHATBOT_FLOW',                  secret: false, defaultValue: '' },
 };
 
@@ -100,6 +102,8 @@ async function getPublicSettings(db) {
       support_phones: values['chatbot.support_phones'] || '',
       support_forward_unknown: values['chatbot.support_forward_unknown'] === 'true',
       debug_errors: values['chatbot.debug_errors'] === 'true',
+      reply_all_enabled: values['chatbot.reply_all_enabled'] === 'true',
+      reply_all_message: values['chatbot.reply_all_message'] || '',
       flow: (() => { try { return JSON.parse(values['chatbot.flow'] || '{}'); } catch { return {}; } })(),
     },
   };
@@ -143,6 +147,8 @@ function maskSettings(settings) {
       support_phones: settings.chatbot.support_phones,
       support_forward_unknown: settings.chatbot.support_forward_unknown,
       debug_errors: settings.chatbot.debug_errors,
+      reply_all_enabled: settings.chatbot.reply_all_enabled,
+      reply_all_message: settings.chatbot.reply_all_message,
       flow: settings.chatbot.flow,
     },
   };
@@ -228,6 +234,8 @@ async function saveSettings(db, payload, updatedBy) {
   if (chatbotPayload.support_phones !== undefined) updates['chatbot.support_phones'] = chatbotPayload.support_phones || '';
   if (chatbotPayload.support_forward_unknown !== undefined) updates['chatbot.support_forward_unknown'] = String(chatbotPayload.support_forward_unknown ?? false);
   if (chatbotPayload.debug_errors !== undefined) updates['chatbot.debug_errors'] = String(chatbotPayload.debug_errors ?? false);
+  if (chatbotPayload.reply_all_enabled !== undefined) updates['chatbot.reply_all_enabled'] = String(chatbotPayload.reply_all_enabled ?? false);
+  if (chatbotPayload.reply_all_message !== undefined) updates['chatbot.reply_all_message'] = chatbotPayload.reply_all_message || '';
   if (Object.prototype.hasOwnProperty.call(chatbotPayload, 'porteiro_token') && chatbotPayload.porteiro_token) {
     updates['chatbot.porteiro_token'] = chatbotPayload.porteiro_token;
   }
